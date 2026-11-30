@@ -123,6 +123,21 @@
     padding: 2px 10px; font-size: 11px; font-weight: 600;
   }
 
+  /* Breadcrumb back to the hub (full trail on desktop, one back link on phones) */
+  .crumbs { margin: 0 0 16px; font-size: 13px; background: none; box-shadow: none; height: auto; position: static; }
+  .crumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .crumbs li { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.6); }
+  .crumbs li + li::before { content: "\203A"; color: rgba(255,255,255,0.4); }
+  .crumbs a { color: rgba(255,255,255,0.88); text-decoration: none; font-weight: 500; }
+  .crumbs a:hover { color: #fff; text-decoration: underline; }
+  .crumb-back { display: none; }
+  a.nav-tag { text-decoration: none; }
+  a.nav-tag:hover { color: var(--navy); }
+  @media (max-width: 600px) {
+    .crumbs ol { display: none; }
+    .crumb-back { display: inline-block; }
+  }
+
 
   /* Tour navigation: Video N of 8 + previous / next */
   .series-nav { padding: 18px 20px; }
@@ -151,13 +166,23 @@
 <body>
 <nav>
   <div class="nav-inner">
-    <a class="logo" href="https://tryhungry.com"><img src="../../logo.png" alt="HUNGRY"></a>
-    <span class="nav-tag">For Food Partners</span>
+    <a class="logo" href="../../" aria-label="HUNGRY Food Partner Hub"><img src="../../logo.png" alt="HUNGRY"></a>
+    <a class="nav-tag" href="../../">For Food Partners</a>
   </div>
 </nav>
 
 <header class="hero">
   <div class="hero-inner">
+    <!-- crumbs -->
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="../../">Food Partner Hub</a></li>
+        <li><a href="../../?tab=chef-dashboard-tour" data-crumb="section" data-crumb-label>Chef Dashboard Tour</a></li>
+        <li aria-current="page">Your orders at a glance</li>
+      </ol>
+      <a class="crumb-back" href="../../?tab=chef-dashboard-tour" data-crumb="section" data-crumb-back>← Chef Dashboard Tour</a>
+    </nav>
+    <!-- /crumbs -->
     <span class="eyebrow">Chef Dashboard Tour · 1 of 8</span>
     <h1>Your orders at a glance</h1>
     <p>Find your way around your Chef Dashboard, and see today&#x27;s and upcoming orders on the All Orders page.</p>
@@ -274,6 +299,32 @@
   video.addEventListener("timeupdate", update);
   video.addEventListener("seeked", update);
   update();
+  const CRUMBS = {"hub": "../../", "section": "chef-dashboard-tour", "labels": {"updates": "Updates", "chef-dashboard-tour": "Chef Dashboard Tour"}, "tourMode": false};
+  // Breadcrumb: the section crumb returns to the hub view the vendor came from
+  // (tab, search, filters), which the hub keeps in sessionStorage.
+  (function () {
+    var C = CRUMBS;
+    var section = C.section;
+    var params = new URLSearchParams(location.search);
+    if (C.tourMode && params.get("from") === "tour") {
+      section = "chef-dashboard-tour";
+      document.querySelectorAll("[data-crumb-label]").forEach(function (el) { el.textContent = C.labels[section]; });
+      document.querySelectorAll("[data-crumb-back]").forEach(function (el) { el.textContent = "\u2190 " + C.labels[section]; });
+      var eyebrow = document.querySelector(".eyebrow");
+      if (eyebrow && C.tourMode.eyebrow) eyebrow.textContent = C.tourMode.eyebrow;
+      var box = document.getElementById("tour-box");
+      if (box) box.hidden = false;
+    }
+    var target = C.hub + (section === "updates" ? "" : "?tab=" + section);
+    var saved = null;
+    try { saved = sessionStorage.getItem("fph:hub"); } catch (e) {}
+    if (saved !== null) {
+      var sp = new URLSearchParams(saved);
+      var filtered = ["q", "service", "type", "where"].some(function (k) { return sp.get(k); });
+      if ((sp.get("tab") || "updates") === section || filtered) target = C.hub + (saved ? "?" + saved : "");
+    }
+    document.querySelectorAll("[data-crumb=section]").forEach(function (a) { a.href = target; });
+  })();
 </script>
 </body>
 </html>
