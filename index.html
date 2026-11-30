@@ -2,11 +2,746 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="refresh" content="0; url=allergen-alerts/">
-<title>HUNGRY Food Partner Updates</title>
+<title>HUNGRY Food Partner Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* Same tokens as the update pages (allergen-alerts/index.html) */
+  :root {
+    --orange: #fe5f52;
+    --magenta: #ee356c;
+    --teal: rgb(10, 183, 131);
+    --teal-dark: rgb(7, 140, 100);
+    --navy: rgb(37, 43, 50);
+    --grey-txt: rgb(129, 145, 162);
+    --body-txt: rgb(80, 92, 104);
+    --border: #e0e0e0;
+    --page-bg: #f5f5f5;
+    --white: #ffffff;
+    --gradient: linear-gradient(90deg, #fe5f52 0%, #ee356c 100%);
+    --font: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    --card-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --card-shadow-hover: 0 8px 24px rgba(0,0,0,0.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--navy);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+  [hidden] { display: none !important; }
+
+  nav {
+    background: var(--white);
+    box-shadow: rgba(0,0,0,0.1) 0px 4px 12px 0px;
+    height: 56px;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .nav-inner {
+    max-width: 1180px; margin: 0 auto; height: 100%;
+    padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo { display: flex; align-items: center; }
+  .logo img { display: block; height: 22px; width: auto; }
+  .nav-tag { font-size: 13px; color: var(--grey-txt); font-weight: 500; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background: var(--navy);
+    color: #fff;
+    padding: 44px 16px 0;
+    position: relative;
+  }
+  .hero::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+    background: var(--gradient);
+  }
+  .hero-inner { max-width: 1180px; margin: 0 auto; }
+  .eyebrow {
+    display: inline-block;
+    background: var(--gradient); color: #fff;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 20px;
+  }
+  h1 { font-size: clamp(28px, 4.5vw, 42px); line-height: 1.2; margin: 16px 0 10px; font-weight: 700; }
+  .hero p { margin: 0; max-width: 640px; color: rgba(255,255,255,0.78); font-size: 16px; line-height: 1.6; }
+
+  /* Search bar with Filters button inside */
+  .search-wrap { position: relative; max-width: 640px; margin-top: 26px; z-index: 15; }
+  .search {
+    display: flex; align-items: center; height: 54px;
+    background: #fff; border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    padding: 0 6px 0 16px;
+  }
+  .search:focus-within { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .search > svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--grey-txt); stroke-width: 2.2; }
+  .search input {
+    flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none;
+    padding: 0 10px; font-family: inherit; font-size: 15px; color: var(--navy);
+  }
+  .search input::placeholder { color: var(--grey-txt); }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .clear-q {
+    flex: none; width: 28px; height: 28px; border-radius: 50%; border: 0; cursor: pointer;
+    background: #eef0f3; color: var(--grey-txt); font-size: 17px; line-height: 1; margin-right: 6px;
+  }
+  .filters-btn {
+    flex: none; display: inline-flex; align-items: center; gap: 7px;
+    height: 42px; padding: 0 14px; border-radius: 9px;
+    border: 0; border-left: 1px solid var(--border); border-radius: 0 9px 9px 0;
+    background: none; color: var(--navy); font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  .filters-btn:hover, .filters-btn[aria-expanded="true"] { background: #f3f5f7; }
+  .filters-btn:focus-visible { outline: 3px solid var(--teal); outline-offset: -3px; }
+  .filters-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .badge {
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
+    background: var(--gradient); color: #fff; font-size: 11.5px; font-weight: 700;
+    display: inline-grid; place-items: center;
+  }
+
+  /* Dropdown panel */
+  .panel {
+    position: absolute; left: 0; right: 0; top: calc(100% + 8px);
+    background: #fff; color: var(--navy); border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+    padding: 18px 20px 14px;
+  }
+  .group + .group { margin-top: 14px; }
+  .group h3 { margin: 0 0 8px; font-size: 13px; font-weight: 600; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fff; color: var(--navy);
+    border: 1.5px solid var(--border); border-radius: 20px;
+    padding: 5px 12px; font-size: 13px; font-weight: 500; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--teal); background: rgba(10,183,131,0.04); }
+  .opt[aria-pressed="true"] { border-color: var(--teal); background: rgba(10,183,131,0.10); color: var(--teal-dark); font-weight: 600; }
+  .opt[aria-pressed="true"]::before { content: "✓"; font-size: 12px; }
+  .opt:disabled { color: #b8c1cb; cursor: default; }
+  .opt .n { color: var(--grey-txt); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .opt[aria-pressed="true"] .n { color: var(--teal-dark); }
+  .opt:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+  .panel-foot {
+    display: flex; align-items: center; justify-content: flex-end; gap: 16px;
+    border-top: 1px solid var(--border); margin-top: 16px; padding-top: 12px;
+  }
+  .link-btn {
+    background: none; border: 0; padding: 0; cursor: pointer;
+    color: var(--magenta); font-size: 13px; font-weight: 600;
+  }
+  .link-btn:hover { text-decoration: underline; }
+  .link-btn:disabled { color: #c8cfd6; cursor: default; text-decoration: none; }
+  .show-btn {
+    border: 0; cursor: pointer; background: var(--gradient); color: #fff;
+    font-size: 13.5px; font-weight: 600; padding: 9px 16px; border-radius: 8px;
+  }
+  .show-btn:hover { filter: brightness(1.05); }
+
+  /* Active filter chips (under the search bar) */
+  .active { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; max-width: 640px; }
+  .chip-x {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.12); color: #fff;
+    border: 1px solid rgba(255,255,255,0.22); border-radius: 20px;
+    padding: 4px 8px 4px 12px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+  }
+  .chip-x:hover { background: rgba(255,255,255,0.2); }
+  .chip-x span { font-size: 15px; line-height: 1; opacity: 0.8; }
+  .active .link-btn { color: #ff8fa9; margin-left: 4px; }
+
+  /* Tabs on the hero's bottom edge */
+  .tabs { display: flex; gap: 28px; margin-top: 30px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    position: relative; flex: none;
+    background: none; border: 0; cursor: pointer;
+    color: rgba(255,255,255,0.62); font-size: 15px; font-weight: 500;
+    padding: 6px 2px 18px;
+  }
+  .tab:hover { color: #fff; }
+  .tab[aria-selected="true"] { color: #fff; font-weight: 600; }
+  .tab[aria-selected="true"]::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 3px; border-radius: 3px 3px 0 0;
+    background: #fff;
+  }
+  .tab:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; border-radius: 4px; }
+
+  /* ---------- Content ---------- */
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 56px; }
+  .card { background: var(--white); border-radius: 12px; box-shadow: var(--card-shadow); }
+
+  .thumb {
+    position: relative; display: block; overflow: hidden; background: #000;
+    aspect-ratio: 16 / 10;
+  }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s; }
+  .thumb:hover img { transform: scale(1.02); }
+  .thumb::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(0,0,0,0.35) 100%);
+  }
+  .play {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--gradient); box-shadow: 0 6px 18px rgba(238,53,108,0.35);
+    display: grid; place-items: center; z-index: 1;
+  }
+  .play svg { width: 22px; height: 22px; margin-left: 3px; fill: #fff; }
+  .length {
+    position: absolute; right: 12px; bottom: 12px; z-index: 1;
+    background: rgba(0,0,0,0.72); color: #fff;
+    font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--grey-txt); }
+  .new {
+    background: var(--gradient); color: #fff;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 20px;
+  }
+  .title-link:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .tag {
+    border-radius: 20px; padding: 2px 10px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .tag:hover { text-decoration: underline; }
+  .tag.service { background: rgba(10,183,131,0.10); color: var(--teal-dark); border-color: rgba(10,183,131,0.25); }
+  .tag.type { background: rgba(238,53,108,0.08); color: #c41f52; border-color: rgba(238,53,108,0.22); }
+  .tag.where { background: #eef0f3; color: rgb(90,104,120); border-color: #e2e6ea; }
+
+  .featured { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); overflow: hidden; }
+  .featured .body { padding: 30px 32px; display: flex; flex-direction: column; justify-content: center; }
+  .featured h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.25; margin: 14px 0 10px; }
+  .featured p { margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: var(--body-txt); }
+  .featured ul { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 8px; }
+  .featured li { display: flex; gap: 10px; font-size: 14px; line-height: 1.5; }
+  .featured li::before {
+    content: ""; flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%;
+    background: var(--magenta);
+  }
+  .featured .tags { margin: 0 0 22px; }
+  .btn {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--gradient); color: #fff;
+    font-weight: 600; font-size: 14px; padding: 11px 20px; border-radius: 8px;
+  }
+  .btn:hover { filter: brightness(1.05); }
+  .btn svg { width: 16px; height: 16px; fill: none; stroke: #fff; stroke-width: 2.2; }
+
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 36px 0 16px; }
+  .section-head:first-child { margin-top: 4px; }
+  .section-head h2 { font-size: 20px; margin: 0; }
+  .section-head span { font-size: 13px; color: var(--grey-txt); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+  .grid .card { overflow: hidden; display: flex; flex-direction: column; transition: box-shadow 0.2s; }
+  .grid .card:hover { box-shadow: var(--card-shadow-hover); }
+  .grid .play { width: 48px; height: 48px; }
+  .grid .play svg { width: 17px; height: 17px; }
+  .grid .body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+  .grid h3 { font-size: 17px; margin: 10px 0 6px; line-height: 1.3; }
+  .grid p { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--grey-txt); }
+  .grid .tags { margin-top: auto; padding-top: 14px; }
+
+  /* Series tab (e.g. Chef Dashboard Tour): intro + numbered videos in order */
+  .series-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 4px 0 20px; }
+  .series-intro h2 { font-size: clamp(22px, 2.6vw, 26px); margin: 8px 0 6px; }
+  .series-intro p { margin: 0; max-width: 640px; font-size: 14.5px; line-height: 1.6; color: var(--body-txt); }
+  .start-btn { flex: none; }
+  .num {
+    position: absolute; left: 10px; top: 10px; z-index: 1;
+    min-width: 28px; height: 28px; padding: 0 9px; border-radius: 14px;
+    background: #fff; color: var(--navy); font-size: 13px; font-weight: 700;
+    display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  }
+  .page-name { font-size: 12px; font-weight: 600; color: var(--grey-txt); }
+  .series-label { font-size: 12px; font-weight: 600; color: var(--magenta); }
+  .tour-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .tour-grid .play { width: 44px; height: 44px; }
+  .tour-grid .play svg { width: 15px; height: 15px; }
+  .tour-grid h3 { margin-top: 4px; font-size: 16px; }
+  .tour-grid .body { padding: 14px 16px 18px; }
+  .tab .count {
+    display: inline-block; margin-left: 6px; min-width: 20px; padding: 0 6px; border-radius: 10px;
+    background: rgba(255,255,255,0.16); font-size: 12px; font-weight: 600; text-align: center;
+  }
+
+  .empty { padding: 44px 24px; text-align: center; }
+  .empty h3 { margin: 0 0 6px; font-size: 17px; }
+  .empty p { margin: 0 0 16px; color: var(--grey-txt); font-size: 14px; }
+
+  mark { background: rgba(254,95,82,0.18); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+  footer { text-align: center; color: var(--grey-txt); font-size: 13px; padding: 0 16px 40px; line-height: 1.6; }
+
+  @media (max-width: 900px) {
+    .series-intro { flex-direction: column; align-items: flex-start; }
+    .featured { grid-template-columns: 1fr; }
+    .featured .body { padding: 22px 20px 26px; }
+  }
+  @media (max-width: 480px) {
+    .filters-btn .label { display: none; }
+    .tabs { gap: 22px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
 </head>
 <body>
-<p><a href="allergen-alerts/">HUNGRY Allergen Alerts</a></p>
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="https://tryhungry.com"><img src="logo.png" alt="HUNGRY"></a>
+    <span class="nav-tag">For Food Partners</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="eyebrow">For Food Partners</span>
+    <h1>HUNGRY Food Partner Hub</h1>
+    <p>Short videos on what's new at HUNGRY and how it works for you and your kitchen. Start with the latest, or search for what you need.</p>
+
+    <div class="search-wrap" id="search-wrap">
+      <div class="search" role="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="search" placeholder="Search videos, e.g. cutoff, allergens" aria-label="Search videos" autocomplete="off">
+        <button class="clear-q" id="clear-q" type="button" aria-label="Clear search" hidden>×</button>
+        <button class="filters-btn" id="filters-btn" type="button" aria-expanded="false" aria-controls="panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+          <span class="label">Filters</span>
+          <span class="badge" id="badge" hidden></span>
+        </button>
+      </div>
+
+      <div class="panel" id="panel" hidden>
+        <div id="groups"></div>
+        <div class="panel-foot">
+          <button type="button" class="link-btn" id="panel-clear">Clear filters</button>
+          <button type="button" class="show-btn" id="panel-show"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="active" id="active" hidden></div>
+
+    <div class="tabs" id="tabs" role="tablist" aria-label="Sections"></div>
+  </div>
+</header>
+
+<main>
+  <div id="results"></div>
+</main>
+
+<footer>
+  Questions? Reach out to your HUNGRY team.<br>
+  Thank you from the HUNGRY Food Partner Team.
+</footer>
+
+<script>
+  // ---------- Filters (in the Filters dropdown) ----------
+  // Options only appear once at least one video uses them,
+  // so Catering, Policy and Getting started show up on their own later.
+  const FILTERS = [
+    { key: "service", label: "Service", options: [
+      { id: "group-order", label: "Group Order" },
+      { id: "catering",    label: "Catering" }
+    ]},
+    { key: "type", label: "Type", options: [
+      { id: "new-feature",     label: "New feature" },
+      { id: "how-to",          label: "How-to" },
+      { id: "policy",          label: "Policy" },
+      { id: "getting-started", label: "Getting started" }
+    ]},
+    { key: "where", label: "Where it shows up", options: [
+      { id: "chef-dashboard",  label: "Chef Dashboard" },
+      { id: "emails",          label: "Emails" },
+      { id: "order-documents", label: "Order documents" }
+    ]}
+  ];
+  const LABEL = { "service:all": "All services" }; // tag for videos that apply to every service
+  FILTERS.forEach(f => f.options.forEach(o => { LABEL[f.key + ":" + o.id] = o.label; }));
+
+  // ---------- Updates tab (newest first; the first one is featured) ----------
+  // service: ["group-order"], ["catering"], both, or ["all"] (matches any service filter)
+  // type:    new-feature | how-to | policy | getting-started
+  // where:   chef-dashboard | emails | order-documents
+  // keywords: extra words people might search for (not shown on the card)
+  const updates = [
+    {
+      slug: "cancellation-cutoff",
+      title: "The Cancellation Cutoff",
+      month: "December 2026",
+      length: "1:28",
+      poster: "cancellation-cutoff/poster.jpg",
+      summary: "Same-day Group Orders now lock one hour before the order cutoff, so you get a firm count to prep to.",
+      points: [
+        "How orders move from Pending to Locked to Finalized",
+        "What a Late Add is and when you'll see one",
+        "Why day-before cutoffs work the same as today"
+      ],
+      service: ["group-order"],
+      type: "new-feature",
+      where: ["chef-dashboard", "emails"],
+      keywords: ["cutoff", "deadline", "locked", "finalized", "late add", "cancel", "cancelled", "same-day", "order count", "prep", "today's orders"]
+    },
+    {
+      slug: "allergen-alerts",
+      title: "Allergen Alerts",
+      month: "October 2026",
+      length: "2:32",
+      poster: "allergen-alerts/poster.jpg",
+      summary: "Diners can save food allergies to their profile. Learn how to confirm alerts and where your kitchen will see them.",
+      points: [
+        "What Allergen Alerts are",
+        "How to confirm them",
+        "Where you'll see alerts on an order"
+      ],
+      service: ["group-order"],
+      type: "new-feature",
+      where: ["chef-dashboard", "emails", "order-documents"],
+      keywords: ["allergy", "allergies", "allergen", "confirm", "accommodate", "labels", "manifest", "kitchen prep doc", "peanuts", "gluten", "dairy", "kitchen"]
+    }
+  ];
+  const newest = updates[0];
+
+  // ---------- Series tabs (sets of videos meant to be watched in order) ----------
+  // Each series gets its own tab after "Updates".
+  // draft: true = only shown with ?preview=1.
+  // A video with `ref` points at an existing update page instead of its own page,
+  // so it isn't listed twice in search results.
+  const series = [
+    {
+      slug: "chef-dashboard-tour",
+      title: "Chef Dashboard Tour",
+      summary: "A guided tour of your Chef Dashboard, one short video per page. Watch them in order, or jump to the page you need.",
+      service: ["all"],
+      type: "how-to",
+      where: ["chef-dashboard"],
+      draft: false,
+      videos: [
+        { n: 1, slug: "all-orders",    title: "Your orders at a glance",     page: "All Orders",     length: "2:32", poster: "chef-dashboard-tour/1.jpg",
+          summary: "Find your way around the sidebar, switch profiles, and read Today's and Upcoming Orders.",
+          keywords: ["sidebar", "profile", "preferences", "today's orders", "upcoming orders", "calendar", "accept", "decline"] },
+        { n: 2, slug: "order-details", title: "Order details and documents", page: "All Orders",     length: "2:45", poster: "chef-dashboard-tour/2.jpg",
+          summary: "Open an order to see its items, payout and PDFs, and download the item count spreadsheet.",
+          keywords: ["pdf", "manifest", "kitchen prep ticket", "order tags", "labels", "temperature log", "print", "excel", "hide pricing"] },
+        { n: 3, slug: "confirmations", title: "Confirmations",               page: "Confirmations",  length: "1:02", poster: "chef-dashboard-tour/3.jpg",
+          summary: "See orders waiting on you by cutoff date, and accept or deny them.",
+          keywords: ["accept", "deny", "confirm", "pickup time", "undecided"] },
+        { n: 4, ref: "allergen-alerts", title: "Allergen Alerts",            page: "Allergen Alerts", length: "2:32", poster: "allergen-alerts/poster.jpg",
+          summary: "See which orders have allergen alerts and confirm whether you can accommodate them." },
+        { n: 5, slug: "schedule",      title: "Schedule",                    page: "Schedule",       length: "1:22", poster: "chef-dashboard-tour/5.jpg",
+          summary: "Check your availability, and request a temporary closure or a schedule change.",
+          keywords: ["hours", "availability", "closure", "closed", "holiday", "schedule change"] },
+        { n: 6, slug: "menu-items",    title: "Menu Items",                  page: "Menu Items",     length: "1:28", poster: "chef-dashboard-tour/6.jpg",
+          summary: "Browse your menu and send requests to add, edit or remove items.",
+          keywords: ["menu", "dish", "item", "photo", "price", "inactive", "pending requests"] },
+        { n: 7, slug: "statements",    title: "Statements",                  page: "Statements",     length: "0:48", poster: "chef-dashboard-tour/7.jpg",
+          summary: "See upcoming payments and what's in each weekly payment period.",
+          keywords: ["payment", "paid", "payout", "fees", "money", "invoice"] },
+        { n: 8, slug: "team",          title: "Team",                        page: "Team",           length: "1:25", poster: "chef-dashboard-tour/8.jpg",
+          summary: "Add staff and managers, and choose which locations they can see.",
+          keywords: ["staff", "manager", "invite", "user", "access", "location"] }
+      ]
+    }
+  ];
+  const PREVIEW = new URLSearchParams(location.search).has("preview");
+  const liveSeries = series.filter(s => !s.draft || PREVIEW);
+
+  // Every searchable item, each tagged with the tab (section) it lives in
+  updates.forEach(u => { u.section = "updates"; });
+  const seriesItems = liveSeries.flatMap(s => s.videos.filter(v => !v.ref).map(v => ({
+    section: s.slug, slug: s.slug + "/" + v.slug, title: v.title, length: v.length, poster: v.poster,
+    summary: v.summary, points: [], keywords: [...v.keywords, v.page, s.title],
+    service: s.service, type: s.type, where: s.where, series: s, n: v.n, page: v.page
+  })));
+  const allItems = [...updates, ...seriesItems];
+
+  const SECTIONS = [{ id: "updates", label: "Updates" }, ...liveSeries.map(s => ({ id: s.slug, label: s.title, series: s }))];
+  const sectionLabel = id => SECTIONS.find(s => s.id === id).label;
+
+  // ---------- State (kept in the URL so a view can be linked from an email) ----------
+  const state = { tab: "updates", q: "", service: new Set(), type: new Set(), where: new Set() };
+  const params = new URLSearchParams(location.search);
+  state.q = params.get("q") || "";
+  if (SECTIONS.some(s => s.id === params.get("tab"))) state.tab = params.get("tab");
+  FILTERS.forEach(f => (params.get(f.key) || "").split(",").filter(Boolean).forEach(v => state[f.key].add(v)));
+
+  // ---------- Matching ----------
+  const norm = s => String(s).toLowerCase();
+  const valsOf = (u, key) => key === "type" ? [u.type] : u[key];
+
+  function matchesQuery(u) {
+    const words = norm(state.q).split(/\s+/).filter(Boolean);
+    if (!words.length) return true;
+    const hay = norm([
+      u.title, u.summary, ...u.points, ...u.keywords,
+      ...u.service.map(v => LABEL["service:" + v]),
+      LABEL["type:" + u.type],
+      ...u.where.map(v => LABEL["where:" + v])
+    ].join(" "));
+    return words.every(w => hay.includes(w));
+  }
+  function matchesGroup(u, key, sel) {
+    if (!sel.size) return true;
+    const vals = valsOf(u, key);
+    // Videos for all services match any service filter
+    if (key === "service" && vals.includes("all")) return true;
+    return vals.some(v => sel.has(v));
+  }
+  function matches(u, skipKey) {
+    return matchesQuery(u) && FILTERS.every(f => f.key === skipKey || matchesGroup(u, f.key, state[f.key]));
+  }
+  const filterCount = () => FILTERS.reduce((n, f) => n + state[f.key].size, 0);
+  const searching = () => state.q.trim() !== "" || filterCount() > 0;
+
+  // ---------- Rendering helpers ----------
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function hi(text) {
+    const words = state.q.trim().split(/\s+/).filter(w => w.length > 1);
+    const out = esc(text);
+    if (!words.length) return out;
+    const re = new RegExp("(" + words.map(w => esc(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")", "gi");
+    return out.replace(re, "<mark>$1</mark>");
+  }
+  const plural = n => n === 1 ? "1 video" : n + " videos";
+  const toSec = t => { const [m, s] = t.split(":").map(Number); return m * 60 + s; };
+  const playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+  const arrowIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  const thumb = (href, u, num) => `
+    <a class="thumb" href="${esc(href)}" aria-label="Watch: ${esc(u.title)}" tabindex="-1">
+      <img src="${esc(u.poster)}" alt="" loading="lazy">
+      ${num ? `<span class="num">${num}</span>` : ""}
+      <span class="play">${playIcon}</span>
+      <span class="length">${esc(u.length)}</span>
+    </a>`;
+  const tagButtons = u => [
+    ...u.service.map(v => ["service", v]),
+    ["type", u.type],
+    ...u.where.map(v => ["where", v])
+  ].map(([k, v]) =>
+    `<button type="button" class="tag ${k}" data-key="${k}" data-val="${esc(v)}" title="Filter by: ${esc(LABEL[k + ":" + v])}">${esc(LABEL[k + ":" + v])}</button>`
+  ).join("");
+
+  const featuredHTML = u => `
+    <article class="card featured">
+      ${thumb(u.slug + "/", u)}
+      <div class="body">
+        <div class="meta">${u === newest ? '<span class="new">New</span>' : ""}<span>${esc(u.month)}</span><span>· ${esc(u.length)}</span></div>
+        <h2><a class="title-link" href="${esc(u.slug)}/">${esc(u.title)}</a></h2>
+        <p>${esc(u.summary)}</p>
+        <ul>${u.points.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
+        <div class="tags">${tagButtons(u)}</div>
+        <a class="btn" href="${esc(u.slug)}/">Watch the video ${arrowIcon}</a>
+      </div>
+    </article>`;
+
+  // Card for an update or a series video (series videos show their number and page)
+  const cardHTML = u => `
+    <article class="card">
+      ${thumb(u.slug + "/", u, u.series ? u.n : null)}
+      <div class="body">
+        <div class="meta">${u.series
+          ? `<span class="series-label">${esc(u.series.title)} · ${u.n} of ${u.series.videos.length}</span>`
+          : `${u === newest ? '<span class="new">New</span>' : ""}<span>${esc(u.month)}</span>`}</div>
+        <h3><a class="title-link" href="${esc(u.slug)}/">${hi(u.title)}</a></h3>
+        <p>${hi(u.summary)}</p>
+        <div class="tags">${tagButtons(u)}</div>
+      </div>
+    </article>`;
+
+  // Numbered card inside a series tab (no tags: the whole tab shares them)
+  const tourCardHTML = (s, v) => {
+    const href = v.ref ? v.ref + "/" : s.slug + "/" + v.slug + "/";
+    return `
+      <article class="card">
+        ${thumb(href, v, v.n)}
+        <div class="body">
+          <span class="page-name">${esc(v.page)}</span>
+          <h3><a class="title-link" href="${esc(href)}">${esc(v.title)}</a></h3>
+          <p>${esc(v.summary)}</p>
+        </div>
+      </article>`;
+  };
+
+  // ---------- Render ----------
+  const $ = id => document.getElementById(id);
+  const qInput = $("q");
+  qInput.value = state.q;
+
+  function renderTabs() {
+    const s = searching();
+    $("tabs").innerHTML = SECTIONS.map(t => {
+      // While searching, tabs show how many matches each one has
+      const n = allItems.filter(u => u.section === t.id && matches(u)).length;
+      return `<button type="button" class="tab" role="tab" data-tab="${t.id}" aria-selected="${!s && state.tab === t.id}">${esc(t.label)}${s ? `<span class="count">${n}</span>` : ""}</button>`;
+    }).join("");
+  }
+
+  function renderPanel() {
+    $("groups").innerHTML = FILTERS.map(f => {
+      const opts = f.options.filter(o => allItems.some(u => valsOf(u, f.key).includes(o.id)));
+      if (!opts.length) return "";
+      return `
+        <div class="group" role="group" aria-label="${esc(f.label)}">
+          <h3>${esc(f.label)}</h3>
+          <div class="opts">
+            ${opts.map(o => {
+              const on = state[f.key].has(o.id);
+              const n = allItems.filter(u => matches(u, f.key) && matchesGroup(u, f.key, new Set([o.id]))).length;
+              return `<button type="button" class="opt" data-key="${f.key}" data-val="${o.id}" aria-pressed="${on}" ${!on && !n ? "disabled" : ""}>${esc(o.label)} <span class="n">${n}</span></button>`;
+            }).join("")}
+          </div>
+        </div>`;
+    }).join("");
+    $("panel-show").textContent = "Show " + plural(allItems.filter(u => matches(u)).length);
+    $("panel-clear").disabled = filterCount() === 0;
+  }
+
+  function renderActive() {
+    const chips = FILTERS.flatMap(f => [...state[f.key]].map(v =>
+      `<button type="button" class="chip-x" data-key="${f.key}" data-val="${esc(v)}" aria-label="Remove filter: ${esc(LABEL[f.key + ":" + v])}">${esc(LABEL[f.key + ":" + v])} <span aria-hidden="true">×</span></button>`
+    ));
+    $("active").innerHTML = chips.join("") + (chips.length ? `<button type="button" class="link-btn" data-clear-filters>Clear all</button>` : "");
+    $("active").hidden = !chips.length;
+    const c = filterCount();
+    $("badge").textContent = c;
+    $("badge").hidden = !c;
+  }
+
+  function updatesTabHTML() {
+    const [latest, ...earlier] = updates;
+    return featuredHTML(latest) + (earlier.length ? `
+      <div class="section-head"><h2>Earlier updates</h2><span>${plural(earlier.length)}</span></div>
+      <div class="grid">${earlier.map(cardHTML).join("")}</div>` : "");
+  }
+
+  function seriesTabHTML(s) {
+    const mins = Math.round(s.videos.reduce((t, v) => t + toSec(v.length), 0) / 60);
+    const first = s.videos[0];
+    const firstHref = first.ref ? first.ref + "/" : s.slug + "/" + first.slug + "/";
+    return `
+      <div class="series-intro">
+        <div>
+          <div class="meta">${tagButtons({ service: s.service, type: s.type, where: s.where })}<span>${plural(s.videos.length)} · ${mins} min</span></div>
+          <h2>${esc(s.title)}</h2>
+          <p>${esc(s.summary)}</p>
+        </div>
+        <a class="btn start-btn" href="${esc(firstHref)}">Start with video 1 ${arrowIcon}</a>
+      </div>
+      <div class="grid tour-grid">${s.videos.map(v => tourCardHTML(s, v)).join("")}</div>`;
+  }
+
+  function resultsHTML() {
+    // Search and filters look through every tab; results are grouped by tab
+    const groups = SECTIONS.map(t => ({ t, items: allItems.filter(u => u.section === t.id && matches(u)) }))
+                           .filter(g => g.items.length);
+    if (!groups.length) return `
+      <div class="card empty">
+        <h3>No videos match that</h3>
+        <p>Try a different word, or clear your search and filters to see everything.</p>
+        <button type="button" class="link-btn" data-clear-everything>Clear search and filters</button>
+      </div>`;
+    return groups.map(g => `
+      <div class="section-head" id="group-${g.t.id}"><h2>${esc(g.t.label)}</h2><span>${plural(g.items.length)}</span></div>
+      <div class="grid">${g.items.map(cardHTML).join("")}</div>`).join("");
+  }
+
+  function renderResults() {
+    const el = $("results");
+    if (searching()) { el.innerHTML = resultsHTML(); return; }
+    const sec = SECTIONS.find(s => s.id === state.tab);
+    el.innerHTML = sec.series ? seriesTabHTML(sec.series) : updatesTabHTML();
+  }
+
+  function syncURL() {
+    const p = new URLSearchParams();
+    if (PREVIEW) p.set("preview", "1");
+    if (state.tab !== "updates") p.set("tab", state.tab);
+    if (state.q.trim()) p.set("q", state.q.trim());
+    FILTERS.forEach(f => { if (state[f.key].size) p.set(f.key, [...state[f.key]].join(",")); });
+    const s = p.toString();
+    history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
+  }
+
+  function render() {
+    renderTabs();
+    renderPanel();
+    renderActive();
+    renderResults();
+    $("clear-q").hidden = !state.q;
+    syncURL();
+  }
+
+  // ---------- Panel open/close ----------
+  const panel = $("panel"), fBtn = $("filters-btn");
+  function setPanel(open) {
+    panel.hidden = !open;
+    fBtn.setAttribute("aria-expanded", open);
+    if (open) renderPanel();
+  }
+  function clearFilters() { FILTERS.forEach(f => state[f.key].clear()); }
+
+  // ---------- Events ----------
+  qInput.addEventListener("input", () => { state.q = qInput.value; render(); });
+  $("clear-q").addEventListener("click", () => { state.q = ""; qInput.value = ""; render(); qInput.focus(); });
+  fBtn.addEventListener("click", () => setPanel(panel.hidden));
+  $("panel-show").addEventListener("click", () => { setPanel(false); fBtn.focus(); });
+  $("panel-clear").addEventListener("click", () => { clearFilters(); render(); });
+
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) { setPanel(false); fBtn.focus(); } });
+  document.addEventListener("click", e => {
+    if (!panel.hidden && !e.target.closest("#search-wrap")) setPanel(false);
+
+    const opt = e.target.closest(".opt");
+    if (opt && !opt.disabled) {
+      const set = state[opt.dataset.key];
+      set.has(opt.dataset.val) ? set.delete(opt.dataset.val) : set.add(opt.dataset.val);
+      return render();
+    }
+    const tab = e.target.closest(".tab");
+    if (tab) {
+      state.tab = tab.dataset.tab;
+      if (searching()) {
+        // While searching, a tab jumps to that tab's group of results
+        const g = $("group-" + tab.dataset.tab);
+        if (g) g.scrollIntoView({ behavior: "smooth", block: "start" });
+        return syncURL();
+      }
+      return render();
+    }
+    const chip = e.target.closest(".chip-x");
+    if (chip) { state[chip.dataset.key].delete(chip.dataset.val); return render(); }
+
+    const tag = e.target.closest(".tag");
+    if (tag) {
+      // Clicking a tag on a card filters by it ("All services" has nothing to filter)
+      const { key, val } = tag.dataset;
+      if (val !== "all") { state[key].add(val); render(); }
+      return window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    if (e.target.closest("[data-clear-filters]")) { clearFilters(); return render(); }
+    if (e.target.closest("[data-clear-everything]")) {
+      state.q = ""; qInput.value = ""; clearFilters();
+      return render();
+    }
+  });
+
+  render();
+</script>
 </body>
 </html>
