@@ -303,7 +303,7 @@
 <body>
 <nav>
   <div class="nav-inner">
-    <a class="logo" href="https://tryhungry.com"><img src="logo.png" alt="HUNGRY"></a>
+    <a class="logo" href="./" aria-label="HUNGRY Food Partner Hub"><img src="logo.png" alt="HUNGRY"></a>
     <span class="nav-tag">For Food Partners</span>
   </div>
 </nav>
@@ -566,7 +566,8 @@
 
   // Numbered card inside a series tab (no tags: the whole tab shares them)
   const tourCardHTML = (s, v) => {
-    const href = v.ref ? v.ref + "/" : s.slug + "/" + v.slug + "/";
+    // A video borrowed from Updates (e.g. Allergen Alerts) opens in tour mode: tour breadcrumb + Video N of 8 box
+    const href = v.ref ? v.ref + "/?from=tour" : s.slug + "/" + v.slug + "/";
     return `
       <article class="card">
         ${thumb(href, v, v.n)}
@@ -676,6 +677,8 @@
     FILTERS.forEach(f => { if (state[f.key].size) p.set(f.key, [...state[f.key]].join(",")); });
     const s = p.toString();
     history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
+    // Video pages read this so their breadcrumb returns to this exact view (tab, search, filters)
+    try { sessionStorage.setItem("fph:hub", s); } catch (e) {}
   }
 
   function render() {
